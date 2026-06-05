@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивные Решения</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e1e2f, #252542);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Стили для вкладок (Табов) */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            color: #ccc;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(78, 217, 255, 0.2);
+            border-color: #4ed9ff;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(78, 217, 255, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Оригинальный контейнер */
+        .container {
+            display: flex;
+            flex-direction: row;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            gap: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        /* Блок настроек */
+        .controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #ff4e79;
+            border-radius: 8px;
+            color: #fff;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 78, 121, 0.5);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+            color: #4ed9ff;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #4ed9ff;
+            border-radius: 8px;
+            color: #fff;
+            padding: 10px;
+            font-size: 14px;
+            resize: none;
+        }
+
+        textarea:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(78, 217, 255, 0.5);
+        }
+
+        button {
+            background: #ff4e79;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background: #ff2a5f;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Блок колеса */
+        .wheel-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .arrow {
+            position: absolute;
+            top: -10px;
+            z-index: 10;
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ff4e79;
+            filter: drop-shadow(0px 4px 5px rgba(0,0,0,0.5));
+        }
+
+        .wheel-container {
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            border: 8px solid #fff;
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1);
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+            background: #333;
+        }
+
+        .wheel-center {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .result-display {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 30px;
+            color: #4edff7;
+        }
+
+        /* --- Стили для Монетки (3D флип) --- */
+        .coin-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .coin {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* Класс для плавной анимации, который мы будем включать через JS */
+        .coin.animate {
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .coin-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            border: 6px solid #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .coin-front {
+            background: radial-gradient(circle, #f39c12, #d35400);
+            color: #fff;
+        }
+
+        .coin-back {
+            background: radial-gradient(circle, #f1c40f, #f39c12);
+            color: #fff;
+            transform: rotateY(180deg);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column-reverse;
+                align-items: center;
+            }
+            .wheel-container {
+                width: 280px;
+                height: 280px;
+            }
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Кнопки переключения вкладок -->
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('wheelTab', this)">🎡 Колесо Фортуны</button>
+    <button class="tab-btn" onclick="switchTab('coinTab', this)">💰 Орел и Решка</button>
+</div>
+
+<!-- ВКЛАДКА 1: КОЛЕСО ФОРТУНЫ -->
+<div id="wheelTab" class="tab-content active">
+    <div class="container">
+        <div class="controls">
+            <h2>Настройки</h2>
+            <p>Введите варианты (каждый с новой строки):</p>
+            <textarea id="itemsInput">Пицца
+Суши
+Бургеры
+Салат
+Паста
+Дошик</textarea>
+            <button id="spinBtn" onclick="spinWheel()">Крутить колесо!</button>
+        </div>
+
+        <div class="wheel-wrapper">
+            <div class="arrow"></div>
+            <canvas id="wheelCanvas" class="wheel-container" width="400" height="400"></canvas>
+            <div class="wheel-center"></div>
+            <div id="winner" class="result-display"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ВКЛАДКА 2: ОРЕЛ И РЕШКА -->
+<div id="coinTab" class="tab-content">
+    <div class="container">
+        <div class="controls">
+            <h2>Настройки монетки</h2>
+            <div class="input-group">
+                <label for="headsInput">Вариант для ОРЛА:</label>
+                <input type="text" id="headsInput" value="Идти гулять">
+            </div>
+            <div class="input-group">
+                <label for="tailsInput">Вариант для РЕШКИ:</label>
+                <input type="text" id="tailsInput" value="Остаться дома">
+            </div>
+            <button id="flipBtn" onclick="flipCoin()">Бросить монетку!</button>
+        </div>
+
+        <div class="coin-wrapper">
+            <!-- Класс animate убран по дефолту -->
+            <div class="coin" id="coin">
+                <div class="coin-side coin-front">ОРЕЛ</div>
+                <div class="coin-side coin-back">РЕШКА</div>
+            </div>
+            <div id="coinWinner" class="result-display"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Логика переключения вкладок ---
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // =========================================================================
+    // ОРИГИНАЛЬНЫЙ КОД КОЛЕСА ФОРТУНЫ (БЕЗ ИЗМЕНЕНИЙ)
+    // =========================================================================
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const itemsInput = document.getElementById('itemsInput');
+    const spinBtn = document.getElementById('spinBtn');
+    const winnerDisplay = document.getElementById('winner');
+
+    let items = [];
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    const colors = ['#ff4e50', '#f9d423', '#e1f5fe', '#4ed9ff', '#b91c1c', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b'];
+
+    function drawWheel() {
+        items = itemsInput.value.split('\n').map(item => item.trim()).filter(item => item !== '');
+        
+        const numSegments = items.length;
+        const radius = canvas.width / 2;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (numSegments === 0) {
+            ctx.fillStyle = '#555';
+            ctx.beginPath();
+            ctx.arc(radius, radius, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            return;
+        }
+
+        const anglePerSegment = (2 * Math.PI) / numSegments;
+
+        for (let i = 0; i < numSegments; i++) {
+            const startAngle = i * anglePerSegment;
+            const endAngle = startAngle + anglePerSegment;
+
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.beginPath();
+            ctx.moveTo(radius, radius);
+            ctx.arc(radius, radius, radius, startAngle, endAngle);
+            ctx.lineTo(radius, radius);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(radius, radius);
+            ctx.rotate(startAngle + anglePerSegment / 2);
+            
+            ctx.fillStyle = '#000';
+            if (['#b91c1c', '#8b5cf6', '#ff4e50'].includes(colors[i % colors.length])) {
+                ctx.fillStyle = '#fff';
+            }
+            
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'right';
+            
+            let text = items[i];
+            if (text.length > 12) text = text.substring(0, 10) + '...';
+            
+            ctx.fillText(text, radius - 20, 6);
+            ctx.restore();
+        }
+    }
+
+    function spinWheel() {
+        if (isSpinning || items.length === 0) return;
+
+        isSpinning = true;
+        spinBtn.disabled = true;
+        winnerDisplay.textContent = "Колесо крутится...";
+
+        const numSegments = items.length;
+        const randomSpinDeg = Math.floor(Math.random() * 360);
+        const totalRotation = currentRotation + (360 * 5) + randomSpinDeg; 
+        
+        currentRotation = totalRotation;
+
+        canvas.style.transform = `rotate(${totalRotation}deg)`;
+
+        setTimeout(() => {
+            isSpinning = false;
+            spinBtn.disabled = false;
+
+            const actualDegrees = totalRotation % 360;
+            const segmentAngleDeg = 360 / numSegments;
+            
+            let winningIndex = Math.floor((360 - actualDegrees + 270) % 360 / segmentAngleDeg);
+            
+            winnerDisplay.textContent = `🎉 Результат: ${items[winningIndex]}`;
+        }, 4000);
+    }
+
+    itemsInput.addEventListener('input', drawWheel);
+    drawWheel();
+    // =========================================================================
+    // КОНЕЦ ОРИГИНАЛЬНОГО КОДА
+    // =========================================================================
+
+
+    // --- ИСПРАВЛЕННЫЙ код для логики Монетки ---
+    const coin = document.getElementById('coin');
+    const flipBtn = document.getElementById('flipBtn');
+    const coinWinner = document.getElementById('coinWinner');
+    let isFlipping = false;
+
+    function flipCoin() {
+        if (isFlipping) return;
+
+        const headsText = document.getElementById('headsInput').value.trim() || "Орел";
+        const tailsText = document.getElementById('tailsInput').value.trim() || "Решка";
+
+        isFlipping = true;
+        flipBtn.disabled = true;
+        coinWinner.textContent = "Монетка летит...";
+
+        // 1. Мгновенно сбрасываем анимацию и положение монетки в 0
+        coin.classList.remove('animate');
+        coin.style.transform = 'rotateY(0deg)';
+
+        // Используем небольшой таймаут, чтобы браузер успел применить сброс перед стартом анимации
+        setTimeout(() => {
+            // 2. Включаем плавную анимацию обратно
+            coin.classList.add('animate');
+
+            // 3. Заранее определяем результат (50/50)
+            const isHeads = Math.random() < 0.5;
+            
+            // Количество полных оборотов (например, 6 полных кругов = 2160 градусов)
+            const baseTurns = 2160; 
+            
+            // Если Орел — оставляем лицевую сторону (0°), если Решка — доворачиваем на 180°
+            const finalRotation = baseTurns + (isHeads ? 0 : 180);
+
+            // 4. Запускаем кручение
+            coin.style.transform = `rotateY(${finalRotation}deg)`;
+
+            // 5. Ждем остановки монетки
+            setTimeout(() => {
+                isFlipping = false;
+                flipBtn.disabled = false;
+
+                if (isHeads) {
+                    coinWinner.textContent = `🎉 Выпал ОРЕЛ: ${headsText}`;
+                } else {
+                    coinWinner.textContent = `🎉 Выпала РЕШКА: ${tailsText}`;
+                }
+            }, 3000); // Время совпадает с transition в CSS (3 секунды)
+
+        }, 50); 
+    }
+</script>
+
+</body>
+</html>
